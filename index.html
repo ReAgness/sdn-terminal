@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDN // DISPATCH TERMINAL</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ЭКРАН 1: АВТОРИЗАЦИЯ -->
+  <div id="login-screen" class="screen active">
+    <div class="login-box">
+      <div class="terminal-header">
+        <span class="status-dot"></span> SDN NETWORK // ACCESS CONTROL
+      </div>
+      <h1>ТЕРМИНАЛ ДИСПЕТЧЕРСКОЙ</h1>
+      <p class="subtitle">Введите персональный ключ доступа для синхронизации профиля.</p>
+      
+      <form id="login-form">
+        <input type="password" id="access-code" placeholder="КЛЮЧ ДОСТУПА (напр. AGENT-01)" autocomplete="off" required>
+        <button type="submit" class="btn-primary">ПОДКЛЮЧИТЬСЯ</button>
+      </form>
+      <div id="login-error" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: ПОЧТОВЫЙ КЛИЕНТ SDN -->
+  <div id="main-screen" class="screen">
+    <header class="topbar">
+      <div class="brand">
+        <span class="status-dot online"></span> SDN INTRANET <span class="version">v4.26</span>
+      </div>
+      <div class="user-info">
+        <span id="current-user-name">АГЕНТ</span>
+        <span class="badge" id="current-user-role">СТАТУС</span>
+        <button id="logout-btn" class="btn-ghost">ВЫЙТИ</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Боковое меню папок -->
+      <aside class="sidebar">
+        <button class="nav-btn active" data-tab="dispatch">
+          📥 ВХОДЯЩИЕ: SDN <span class="unread-badge">1</span>
+        </button>
+        <button class="nav-btn" data-tab="mail">
+          📡 ПОЧТА АГЕНТОВ
+        </button>
+      </aside>
+
+      <!-- Основная рабочая область -->
+      <main class="content-area">
+        
+        <!-- ВКЛАДКА 1: СИСТЕМНОЕ ПИСЬМО ОТ SDN -->
+        <section id="tab-dispatch" class="tab-content active">
+          <div class="mail-card">
+            <div class="mail-meta">
+              <div><strong>ОТ:</strong> Отдел логистики и распределения SDN &lt;dispatch@sdn.net&gt;</div>
+              <div><strong>КОМУ:</strong> <span id="letter-to">Агент</span></div>
+              <div><strong>ТЕМА:</strong> [УВЕДОМЛЕНИЕ] Закрытие годового цикла // Невостребованный груз</div>
+            </div>
+            
+            <div class="mail-body" id="official-text">
+              <!-- Сюда подставится полуофициальный текст из data.js -->
+            </div>
+
+            <!-- Блок вложения-подарка -->
+            <div class="attachment-box" id="open-gift-btn">
+              <div class="attachment-icon">📦</div>
+              <div class="attachment-info">
+                <div class="attachment-name" id="attachment-filename">PERSONAL_PACKAGE.dat</div>
+                <div class="attachment-hint">Нажмите, чтобы расшифровать и открыть вложение</div>
+              </div>
+              <div class="attachment-action">ОТКРЫТЬ →</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: ПОЧТА АГЕНТОВ (ОБЩАЯ ПЕРЕПИСКА) -->
+        <section id="tab-mail" class="tab-content">
+          <div class="mail-toolbar">
+            <h2>КАНАЛ СВЯЗИ АГЕНТОВ</h2>
+            <button id="toggle-compose-btn" class="btn-primary">+ НАПИСАТЬ ПИСЬМО</button>
+          </div>
+
+          <!-- Форма отправки нового письма -->
+          <div id="compose-box" class="compose-box hidden">
+            <h3>НОВОЕ СООБЩЕНИЕ В СЕТЬ</h3>
+            <form id="compose-form">
+              <div class="form-row">
+                <label>Кому:</label>
+                <select id="mail-recipient">
+                  <option value="Всем агентам SDN">Всем агентам SDN</option>
+                  <!-- Остальные персонажи подставятся автоматически из data.js -->
+                </select>
+              </div>
+              <div class="form-row">
+                <label>Тема:</label>
+                <input type="text" id="mail-subject" placeholder="Например: С наступающим!" required>
+              </div>
+              <div class="form-row">
+                <textarea id="mail-text" rows="4" placeholder="Текст сообщения..." required></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" id="send-mail-btn">ОТПРАВИТЬ В ЭФИР</button>
+                <button type="button" id="cancel-compose-btn" class="btn-ghost">ОТМЕНА</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Список писем от других игроков -->
+          <div id="messages-list" class="messages-list">
+            <div class="loading-text">Синхронизация канала связи...</div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПЕРСОНАЛЬНАЯ ОТКРЫТКА -->
+  <div id="gift-modal" class="modal hidden">
+    <div class="modal-backdrop" id="close-modal-bg"></div>
+    <div class="gift-card" id="gift-card-container">
+      <button class="close-modal" id="close-gift-btn">✕</button>
+      
+      <div class="gift-header">
+        <span class="gift-tag" id="gift-tag">ЛИЧНЫЙ ПАКЕТ</span>
+        <h2 id="gift-title">Заголовок открытки</h2>
+      </div>
+
+      <!-- Галерея из 2 картинок -->
+      <div class="gift-gallery">
+        <div class="gift-img-wrap">
+          <img id="gift-img-1" src="" alt="Изображение 1">
+        </div>
+        <div class="gift-img-wrap">
+          <img id="gift-img-2" src="" alt="Изображение 2">
+        </div>
+      </div>
+
+      <!-- Личный текст поздравления -->
+      <div class="gift-message" id="gift-message"></div>
+
+      <!-- Встроенный аудиоплеер -->
+      <div class="gift-player">
+        <button id="play-pause-btn" class="play-btn">▶</button>
+        <div class="track-info">
+          <div class="track-label">АУДИОЗАПИСЬ ВЛОЖЕНИЯ</div>
+          <div class="track-title" id="gift-track-name">Название трека</div>
+        </div>
+        <audio id="gift-audio"></audio>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

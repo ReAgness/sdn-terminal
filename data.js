@@ -1,6 +1,6 @@
 // Сюда на следующем шаге вставим ссылку из Google Apps Script.
 // Пока она пустая, почта агентов работает в демо-режиме (сохраняет локально).
-const GOOGLE_SCRIPT_URL = "";
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyPQ0meZHJju5iQwqrQOmeuPP29AyMmiCytpy43uiD-Y-1F1lIkDTFhqpD0PksEdWoy/exec";
 
 const CHARACTERS = {
   // Ключ доступа (вводится при входе, регистр не важен)

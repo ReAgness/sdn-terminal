@@ -4,120 +4,212 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SDN // DISPATCH TERMINAL</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- ЭКРАН 1: АВТОРИЗАЦИЯ -->
+  <!-- Фоновая системная телеметрия для всего терминала -->
+  <div class="bg-telemetry" aria-hidden="true">
+    <div>SYS.NODE // MINSK-DISPATCH-04 [ONLINE]</div>
+    <div>KERNEL: SDN-OS v4.26.12-RC // MEM: 640K OK</div>
+    <div>ENC_PROTOCOL: QUANTUM-RSA-4096 // Z-TEAM_NET</div>
+  </div>
+
+  <!-- ЭКРАН 1: РЕТРО-ТЕРМИНАЛ АВТОРИЗАЦИИ SDN -->
   <div id="login-screen" class="screen active">
-    <div class="login-box">
-      <div class="terminal-header">
-        <span class="status-dot"></span> SDN NETWORK // ACCESS CONTROL
+    <div class="retro-chassis login-chassis">
+      <div class="retro-topbar">
+        <div class="retro-title">
+          <span class="retro-led"></span> SDN DISPATCH // AUTH_MODULE
+        </div>
+        <div class="retro-serial">UNIT #09-B</div>
       </div>
-      <h1>ТЕРМИНАЛ ДИСПЕТЧЕРСКОЙ</h1>
-      <p class="subtitle">Введите персональный ключ доступа для синхронизации профиля.</p>
-      
-      <form id="login-form">
-        <input type="password" id="access-code" placeholder="КЛЮЧ ДОСТУПА (напр. AGENT-01)" autocomplete="off" required>
-        <button type="submit" class="btn-primary">ПОДКЛЮЧИТЬСЯ</button>
-      </form>
-      <div id="login-error" class="error-msg"></div>
-    </div>
-  </div>
 
-  <!-- ЭКРАН 2: ПОЧТОВЫЙ КЛИЕНТ SDN -->
-  <div id="main-screen" class="screen">
-    <header class="topbar">
-      <div class="brand">
-        <span class="status-dot online"></span> SDN INTRANET <span class="version">v4.26</span>
-      </div>
-      <div class="user-info">
-        <span id="current-user-name">АГЕНТ</span>
-        <span class="badge" id="current-user-role">СТАТУС</span>
-        <button id="logout-btn" class="btn-ghost">ВЫЙТИ</button>
-      </div>
-    </header>
-
-    <div class="workspace">
-      <!-- Боковое меню папок -->
-      <aside class="sidebar">
-        <button class="nav-btn active" data-tab="dispatch">
-          📥 ВХОДЯЩИЕ: SDN <span class="unread-badge">1</span>
-        </button>
-        <button class="nav-btn" data-tab="mail">
-          📡 ПОЧТА АГЕНТОВ
-        </button>
-      </aside>
-
-      <!-- Основная рабочая область -->
-      <main class="content-area">
-        
-        <!-- ВКЛАДКА 1: СИСТЕМНОЕ ПИСЬМО ОТ SDN -->
-        <section id="tab-dispatch" class="tab-content active">
-          <div class="mail-card">
-            <div class="mail-meta">
-              <div><strong>ОТ:</strong> Отдел логистики и распределения SDN &lt;dispatch@sdn.net&gt;</div>
-              <div><strong>КОМУ:</strong> <span id="letter-to">Агент</span></div>
-              <div><strong>ТЕМА:</strong> [УВЕДОМЛЕНИЕ] Закрытие годового цикла // Невостребованный груз</div>
-            </div>
-            
-            <div class="mail-body" id="official-text">
-              <!-- Сюда подставится полуофициальный текст из data.js -->
+      <div class="crt-screen">
+        <div class="crt-scanlines" aria-hidden="true"></div>
+        <div class="crt-content">
+          
+          <!-- Блок 1: Форма входа -->
+          <div id="auth-form-container">
+            <div class="crt-header">
+              <h1>СИСТЕМА ДОСТУПА SDN</h1>
+              <p>Введите идентификатор оператора и личный ключ шифрования для входа в сеть диспетчерской.</p>
             </div>
 
-            <!-- Блок вложения-подарка -->
-            <div class="attachment-box" id="open-gift-btn">
-              <div class="attachment-icon">📦</div>
-              <div class="attachment-info">
-                <div class="attachment-name" id="attachment-filename">PERSONAL_PACKAGE.dat</div>
-                <div class="attachment-hint">Нажмите, чтобы расшифровать и открыть вложение</div>
+            <form id="login-form" class="retro-form">
+              <div class="retro-field">
+                <label for="access-login">&gt; ПОЗЫВНОЙ / ЛОГИН:</label>
+                <input type="text" id="access-login" placeholder="Напр. ROBERT" autocomplete="off" required>
               </div>
-              <div class="attachment-action">ОТКРЫТЬ →</div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ВКЛАДКА 2: ПОЧТА АГЕНТОВ (ОБЩАЯ ПЕРЕПИСКА) -->
-        <section id="tab-mail" class="tab-content">
-          <div class="mail-toolbar">
-            <h2>КАНАЛ СВЯЗИ АГЕНТОВ</h2>
-            <button id="toggle-compose-btn" class="btn-primary">+ НАПИСАТЬ ПИСЬМО</button>
-          </div>
-
-          <!-- Форма отправки нового письма -->
-          <div id="compose-box" class="compose-box hidden">
-            <h3>НОВОЕ СООБЩЕНИЕ В СЕТЬ</h3>
-            <form id="compose-form">
-              <div class="form-row">
-                <label>Кому:</label>
-                <select id="mail-recipient">
-                  <option value="Всем агентам SDN">Всем агентам SDN</option>
-                  <!-- Остальные персонажи подставятся автоматически из data.js -->
-                </select>
+              <div class="retro-field">
+                <label for="access-code">&gt; КЛЮЧ ДОСТУПА:</label>
+                <input type="password" id="access-code" placeholder="••••••••" autocomplete="off" required>
               </div>
-              <div class="form-row">
-                <label>Тема:</label>
-                <input type="text" id="mail-subject" placeholder="Например: С наступающим!" required>
-              </div>
-              <div class="form-row">
-                <textarea id="mail-text" rows="4" placeholder="Текст сообщения..." required></textarea>
-              </div>
-              <div class="form-actions">
-                <button type="submit" class="btn-primary" id="send-mail-btn">ОТПРАВИТЬ В ЭФИР</button>
-                <button type="button" id="cancel-compose-btn" class="btn-ghost">ОТМЕНА</button>
-              </div>
+              <button type="submit" class="btn-retro-submit">[ ИНИЦИИРОВАТЬ ВХОД ]</button>
             </form>
+            <div id="login-error" class="retro-error"></div>
           </div>
 
-          <!-- Список писем от других игроков -->
-          <div id="messages-list" class="messages-list">
-            <div class="loading-text">Синхронизация канала связи...</div>
+          <!-- Блок 2: Пошаговая анимация проверки доступов -->
+          <div id="boot-sequence" class="boot-sequence hidden">
+            <div class="boot-header">ВЫПОЛНЯЕТСЯ ПРОТОКОЛ ВЕРИФИКАЦИИ...</div>
+            <div id="boot-log" class="boot-log"></div>
+            
+            <div class="progress-wrapper">
+              <div class="progress-label">
+                <span>СИНХРОНИЗАЦИЯ УЗЛА</span>
+                <span id="progress-percent">0%</span>
+              </div>
+              <div id="pixel-progress" class="pixel-progress"></div>
+            </div>
           </div>
-        </section>
 
-      </main>
+        </div>
+      </div>
+
+      <div class="retro-footer">
+        <span>PROPERTY OF SDN LOGISTICS</span>
+        <span>TERMINAL READY</span>
+      </div>
     </div>
   </div>
+
+    <!-- ЭКРАН 2: ОСНОВНОЙ ПОЧТОВЫЙ ТЕРМИНАЛ SDN -->
+  <div id="main-screen" class="screen">
+    <div class="retro-chassis main-chassis">
+      
+      <!-- Терракотово-оранжевая шапка -->
+      <header class="retro-topbar">
+        <div class="retro-title">
+          <span class="retro-led"></span> SDN INTRANET // DISPATCH_MAIL v4.26
+        </div>
+        <div class="topbar-controls">
+          <span class="operator-chip" id="current-user-name">ОПЕРАТОР</span>
+          <button id="logout-btn" class="btn-retro-small">[ ВЫХОД ]</button>
+        </div>
+      </header>
+
+      <!-- Бирюзовый ЭЛТ-экран рабочего стола -->
+      <div class="crt-screen main-crt">
+        <div class="crt-scanlines" aria-hidden="true"></div>
+        
+        <div class="crt-workspace">
+          <!-- Левая панель: Навигация и Досье -->
+          <aside class="retro-sidebar">
+            <div class="sidebar-group">
+              <div class="sidebar-label">&gt; КАНАЛЫ СВЯЗИ</div>
+              <button class="retro-nav-btn active" data-tab="dispatch">
+                <span>📥 ВХОДЯЩИЕ: SDN</span>
+                <span class="retro-badge-blink">NEW</span>
+              </button>
+              <button class="retro-nav-btn" data-tab="mail">
+                <span>📡 ПОЧТА</span>
+              </button>
+            </div>
+
+            <!-- Виджет досье оператора -->
+            <div class="dossier-box">
+              <div class="dossier-title">ДОСЬЕ ОПЕРАТОРА</div>
+              <div class="dossier-row"><span>СТАТУС:</span> <span class="hl-yellow" id="current-user-role">Z-TEAM</span></div>
+              <div class="dossier-row"><span>ДОПУСК:</span> <span class="hl-green" id="current-user-clearance">LEVEL-2</span></div>
+              <div class="dossier-row"><span>СИГНАЛ:</span> <span class="hl-green">СТАБИЛЬНЫЙ</span></div>
+              <div class="dossier-clock" id="terminal-clock">00:00:00</div>
+            </div>
+          </aside>
+
+          <!-- Правая рабочая зона -->
+          <main class="retro-content">
+            
+            <!-- ВКЛАДКА 1: СИСТЕМНОЕ ПИСЬМО ОТ SDN -->
+            <section id="tab-dispatch" class="tab-content active">
+              <div class="crt-box anim-slide-up">
+                <div class="box-header-bar">
+                  <span>СЛУЖЕБНАЯ СВОДКА // ПРИОРИТЕТ: НИЗКИЙ</span>
+                  <span>ID: #NY-2027</span>
+                </div>
+
+                <div class="retro-mail-meta">
+                  <div><span class="meta-key">ОТ:</span> Отдел логистики и распределения SDN &lt;dispatch@sdn.net&gt;</div>
+                  <div><span class="meta-key">КОМУ:</span> <span id="letter-to">Агент</span></div>
+                  <div><span class="meta-key">ТЕМА:</span> [УВЕДОМЛЕНИЕ] Закрытие годового цикла // Невостребованный груз</div>
+                </div>
+                
+                <div class="retro-mail-body" id="official-text"></div>
+
+                <!-- Блок вложения-подарка -->
+                <div class="retro-attachment" id="open-gift-btn" role="button" tabindex="0">
+                  <div class="att-shine"></div>
+                  <div class="att-icon">📦</div>
+                  <div class="att-info">
+                    <div class="att-name" id="attachment-filename">PACKAGE.dat</div>
+                    <div class="att-hint">ЗАШИФРОВАННЫЙ ЛИЧНЫЙ ПАКЕТ // НАЖМИТЕ ДЛЯ РАСШИФРОВКИ</div>
+                  </div>
+                  <div class="att-btn">[ ОТКРЫТЬ ]</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ВКЛАДКА 2: ПОЧТА АГЕНТОВ -->
+            <section id="tab-mail" class="tab-content">
+              <div class="mail-toolbar anim-slide-up">
+                <div>
+                  <h2 class="section-title">&gt; ВНУТРЕННИЙ КАНАЛ АГЕНТОВ SDN</h2>
+                  <p class="section-sub">Открытый эфир для поздравлений и сообщений между оперативниками</p>
+                </div>
+                <button id="toggle-compose-btn" class="btn-retro-action">[ + НАПИСАТЬ ПИСЬМО ]</button>
+              </div>
+
+              <!-- Бланк нового письма -->
+              <div id="compose-box" class="crt-box compose-panel hidden">
+                <div class="box-header-bar">
+                  <span>ФОРМИРОВАНИЕ ПАКЕТА ДАННЫХ</span>
+                  <span>ШИФРОВАНИЕ: ВКЛ</span>
+                </div>
+                <form id="compose-form" class="retro-form">
+                  <div class="form-grid-2">
+                    <div class="retro-field">
+                      <label for="mail-recipient">&gt; АДРЕСАТ:</label>
+                      <select id="mail-recipient">
+                        <option value="Всем агентам SDN">Всем агентам SDN</option>
+                      </select>
+                    </div>
+                    <div class="retro-field">
+                      <label for="mail-subject">&gt; ТЕМА ПЕРЕДАЧИ:</label>
+                      <input type="text" id="mail-subject" placeholder="С наступающим Новым годом!" required>
+                    </div>
+                  </div>
+                  <div class="retro-field">
+                    <label for="mail-text">&gt; ТЕКСТ СООБЩЕНИЯ:</label>
+                    <textarea id="mail-text" rows="4" placeholder="Введите текст для отправки в сеть..." required></textarea>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="btn-retro-submit" id="send-mail-btn">[ ПЕРЕДАТЬ В ЭФИР ]</button>
+                    <button type="button" id="cancel-compose-btn" class="btn-retro-ghost">[ ОТМЕНА ]</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Лента писем -->
+              <div id="messages-list" class="messages-list">
+                <div class="loading-text">Синхронизация канала связи...</div>
+              </div>
+            </section>
+
+          </main>
+        </div>
+      </div>
+
+      <div class="retro-footer">
+        <span>SDN SECURE INTRANET // ALL TRANSMISSIONS LOGGED</span>
+        <span>STATUS: CONNECTED</span>
+      </div>
+
+    </div>
+  </div>
+
 
   <!-- МОДАЛЬНОЕ ОКНО: ПЕРСОНАЛЬНАЯ ОТКРЫТКА -->
   <div id="gift-modal" class="modal hidden">
@@ -130,7 +222,6 @@
         <h2 id="gift-title">Заголовок открытки</h2>
       </div>
 
-      <!-- Галерея из 2 картинок -->
       <div class="gift-gallery">
         <div class="gift-img-wrap">
           <img id="gift-img-1" src="" alt="Изображение 1">
@@ -140,10 +231,8 @@
         </div>
       </div>
 
-      <!-- Личный текст поздравления -->
       <div class="gift-message" id="gift-message"></div>
 
-      <!-- Встроенный аудиоплеер -->
       <div class="gift-player">
         <button id="play-pause-btn" class="play-btn">▶</button>
         <div class="track-info">

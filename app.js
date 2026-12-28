@@ -1,46 +1,101 @@
-let currentUserKey = localStorage.getItem("sdn_user_key");
+let currentUserLogin = localStorage.getItem("sdn_user_login");
 let currentUser = null;
 
-// Элементы интерфейса
 const loginScreen = document.getElementById("login-screen");
 const mainScreen = document.getElementById("main-screen");
 const loginForm = document.getElementById("login-form");
 const loginError = document.getElementById("login-error");
 
-// Инициализация при загрузке страницы
 document.addEventListener("DOMContentLoaded", () => {
-  if (currentUserKey && CHARACTERS[currentUserKey]) {
-    loginUser(currentUserKey);
+  initPixelProgress();
+
+  // Если сессия уже сохранена — сразу пускаем в терминал
+  if (currentUserLogin && CHARACTERS[currentUserLogin]) {
+    enterMainTerminal(currentUserLogin);
   }
+
   setupNavigation();
   setupGiftModal();
   setupMailSystem();
 });
 
-// Обработка входа
+// Создаём 16 пиксельных делений для прогресс-бара
+function initPixelProgress() {
+  const container = document.getElementById("pixel-progress");
+  container.innerHTML = "";
+  for (let i = 0; i < 16; i++) {
+    const block = document.createElement("div");
+    block.className = "pixel-block";
+    container.appendChild(block);
+  }
+}
+
+// Обработка формы входа (Логин + Пароль)
 loginForm.addEventListener("submit", (e) => {
   e.preventDefault();
-  const code = document.getElementById("access-code").value.trim().toUpperCase();
-  
-  if (CHARACTERS[code]) {
-    localStorage.setItem("sdn_user_key", code);
+  const loginInput = document.getElementById("access-login").value.trim().toUpperCase();
+  const passInput = document.getElementById("access-code").value.trim().toUpperCase();
+
+  const char = CHARACTERS[loginInput];
+
+  if (char && char.password.toUpperCase() === passInput) {
     loginError.textContent = "";
-    loginUser(code);
+    localStorage.setItem("sdn_user_login", loginInput);
+    runBootSequence(loginInput, char);
   } else {
-    loginError.textContent = "ОШИБКА ДОСТУПА: Неверный ключ идентификации.";
+    loginError.textContent = "[ОШИБКА 403]: НЕВЕРНЫЙ ПОЗЫВНОЙ ИЛИ КЛЮЧ ДОСТУПА.";
   }
 });
 
+// Пошаговая анимация проверки доступов перед входом
+function runBootSequence(loginKey, char) {
+  document.getElementById("auth-form-container").classList.add("hidden");
+  const bootBox = document.getElementById("boot-sequence");
+  const bootLog = document.getElementById("boot-log");
+  const percentLabel = document.getElementById("progress-percent");
+  const blocks = document.querySelectorAll(".pixel-block");
+
+  bootBox.classList.remove("hidden");
+  bootLog.innerHTML = "";
+
+  const steps = [
+    { text: `> Установка защищённого канала с узлом SDN... <span class="log-ok">[OK]</span>`, progress: 25, delay: 300 },
+    { text: `> Идентификация оператора: <span class="log-warn">${char.name}</span>... <span class="log-ok">[ПОДТВЕРЖДЕНО]</span>`, progress: 50, delay: 850 },
+    { text: `> Проверка уровня допуска: <span class="log-warn">${char.clearance || "AGENT"}</span>... <span class="log-ok">[ДОСТУП РАЗРЕШЁН]</span>`, progress: 75, delay: 1450 },
+    { text: `> Распаковка входящих пакетов и почтового буфера... <span class="log-ok">[ГОТОВО]</span>`, progress: 100, delay: 2050 }
+  ];
+
+  steps.forEach((step) => {
+    setTimeout(() => {
+      const line = document.createElement("div");
+      line.className = "log-line";
+      line.innerHTML = step.text;
+      bootLog.appendChild(line);
+
+      percentLabel.textContent = `${step.progress}%`;
+      const filledCount = Math.round((step.progress / 100) * blocks.length);
+      blocks.forEach((b, idx) => {
+        if (idx < filledCount) b.classList.add("filled");
+      });
+    }, step.delay);
+  });
+
+  // Переход в основной интерфейс после завершения шкалы
+  setTimeout(() => {
+    enterMainTerminal(loginKey);
+  }, 2650);
+}
+
 // Выход из профиля
 document.getElementById("logout-btn").addEventListener("click", () => {
-  localStorage.removeItem("sdn_user_key");
+  localStorage.removeItem("sdn_user_login");
   location.reload();
 });
 
-// Заполнение данных профиля и письма SDN
-function loginUser(key) {
-  currentUserKey = key;
-  currentUser = CHARACTERS[key];
+// Заполнение данных основного окна
+function enterMainTerminal(loginKey) {
+  currentUserLogin = loginKey;
+  currentUser = CHARACTERS[loginKey];
 
   loginScreen.classList.remove("active");
   mainScreen.classList.add("active");
@@ -49,9 +104,8 @@ function loginUser(key) {
   document.getElementById("current-user-role").textContent = currentUser.role;
   document.getElementById("letter-to").textContent = `${currentUser.name} (${currentUser.role})`;
   document.getElementById("official-text").textContent = currentUser.officialText;
-  document.getElementById("attachment-filename").textContent = `PACKAGE_${key}.dat`;
+  document.getElementById("attachment-filename").textContent = `PACKAGE_${loginKey}.dat`;
 
-  // Заполняем список адресатов в "Почте агентов"
   const recipientSelect = document.getElementById("mail-recipient");
   recipientSelect.innerHTML = `<option value="Всем агентам SDN">Всем агентам SDN</option>`;
   Object.values(CHARACTERS).forEach(char => {
@@ -66,9 +120,9 @@ function loginUser(key) {
   loadMessages();
 }
 
-// Переключение вкладок слева
+// Переключение вкладок
 function setupNavigation() {
-  const navBtns = document.querySelectorAll(".nav-btn");
+  const navBtns = document.querySelectorAll(".retro-nav-btn");
   navBtns.forEach(btn => {
     btn.addEventListener("click", () => {
       navBtns.forEach(b => b.classList.remove("active"));
@@ -81,7 +135,7 @@ function setupNavigation() {
   });
 }
 
-// Логика красивой открытки и аудиоплеера
+// Модальное окно открытки и плеер
 function setupGiftModal() {
   const modal = document.getElementById("gift-modal");
   const container = document.getElementById("gift-card-container");
@@ -90,8 +144,6 @@ function setupGiftModal() {
 
   document.getElementById("open-gift-btn").addEventListener("click", () => {
     const gift = currentUser.gift;
-    
-    // Красим открытку в цвет персонажа
     container.style.setProperty("--gift-accent", gift.accentColor);
     
     document.getElementById("gift-tag").textContent = gift.tag;
@@ -104,7 +156,6 @@ function setupGiftModal() {
     audio.src = gift.audioSrc;
     modal.classList.remove("hidden");
 
-    // Пробуем запустить трек автоматически при открытии
     audio.play().then(() => {
       playBtn.textContent = "❚❚";
     }).catch(() => {
@@ -132,7 +183,7 @@ function setupGiftModal() {
   });
 }
 
-// Логика почты агентов (пока демо + подготовка под Google Таблицу)
+// Почта агентов
 function setupMailSystem() {
   const composeBox = document.getElementById("compose-box");
   document.getElementById("toggle-compose-btn").addEventListener("click", () => {
@@ -157,13 +208,11 @@ function setupMailSystem() {
     };
 
     if (GOOGLE_SCRIPT_URL) {
-      // Отправка в Google Таблицу
       await fetch(GOOGLE_SCRIPT_URL, {
         method: "POST",
         body: JSON.stringify(newMail)
       });
     } else {
-      // Временное локальное сохранение до подключения таблицы
       const localMails = JSON.parse(localStorage.getItem("sdn_demo_mails") || "[]");
       localMails.unshift(newMail);
       localStorage.setItem("sdn_demo_mails", JSON.stringify(localMails));
@@ -192,7 +241,6 @@ async function loadMessages() {
       return;
     }
   } else {
-    // Тестовые письма для проверки дизайна
     messages = JSON.parse(localStorage.getItem("sdn_demo_mails") || "[]");
     if (messages.length === 0) {
       messages = [{
